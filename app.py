@@ -1,6 +1,7 @@
 import streamlit as st
 import pandas as pd
 from datetime import datetime, date
+import plotly.express as px
 
 st.set_page_config(
     page_title="Employee Management Dashboard",
@@ -168,4 +169,37 @@ with col4:
 
 
 # charts
+if not filter_df.empty:
+    col1, col2 = st.columns(2)
+
+
+    with col1:
+        department_charts = (
+            filter_df['department'].value_counts().reset_index()
+        )
+        department_charts.columns = ["department", "No_of_employees"]
+        # st.dataframe(department_charts)
+
+        fig = px.bar(
+            department_charts,
+            x = "department",
+            y = "No_of_employees"   
+        )
+
+        st.plotly_chart(
+            fig, width="stretch"
+        )
+
+    with col2:
+        fig = px.histogram(
+            filter_df, 
+            x = "salary",
+            title= "Salary Distribution"
+        )
+        st.plotly_chart(
+            fig,
+            width="stretch"
+        ) 
+
+
 
