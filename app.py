@@ -63,8 +63,11 @@ salary_range = st.sidebar.slider(
 age_range = st.sidebar.slider(
     "Age Range", 
     df['age'].min(),
-    df['age'].max(), step=5
+    df['age'].max(), 
+    (21, 60)
 )
+# print(age_range)
+
 
 start_date = st.sidebar.date_input(
     "joining date From",
@@ -87,7 +90,7 @@ filter_df = df.copy()
 # apply Filters
 if search:
     filter_df = filter_df[
-        filter_df['name'].str.contains(search, case=False, na=False)
+        filter_df['name'].str.contains(search, case = False, na = False)
     ]
 
 
@@ -101,7 +104,68 @@ if gender != "All":
 
 if status != "All":
     filter_df = filter_df[filter_df['status'].str.lower() == status.lower() ]
-    st.dataframe(filter_df)
+    # st.dataframe(filter_df)
+
+filter_df = filter_df[
+    filter_df['salary'].between(salary_range[0], salary_range[1])
+]
+
+filter_df = filter_df[
+    filter_df['age'].between(age_range[0], age_range[1])
+]
 
 
+
+# date filter 
+filter_df  = filter_df[
+    (filter_df['joining_date'].dt.date >= start_date) 
+    &
+    (filter_df['joining_date'].dt.date <= end_date) 
+]
+
+if show_active:
+    filter_df  = filter_df[
+        filter_df['performance'] >= 4
+    ]
+
+st.subheader(f"showing  {len(filter_df)} of {len(df)} employees ..")
+
+
+if filter_df.empty:
+    st.warning('No Employees match the selected filteres')
+else:
+    st.dataframe(filter_df, width="content")
+
+
+# KPI Cards
+col1, col2 , col3, col4  = st.columns(4, border=True)
+with col1:
+    st.metric(
+        "Total Employees",
+        f"{len(filter_df):,}"
+    )
+
+with col2:
+    st.metric(
+        "Average Salary",
+        f"{filter_df['salary'].mean():,.2f}" if len(filter_df) else "0"
+    )
+
+    
+
+with col3:
+    st.metric(
+        "Average Age",
+        f"{filter_df['age'].mean():,.2f}" if len(filter_df) else "0"
+    )
+
+
+with col4:
+    st.metric(
+        "High Performers",
+        f"{(filter_df['performance'] >= 4).sum():,}"
+    )
+
+
+# charts
 
